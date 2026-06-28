@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: taskmanager-production
+
+namePrefix: prod-
+
+resources:
+  - ../../base
+  - namespace.yaml
+  - hpa.yaml
+
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: backend
+      spec:
+        replicas: 3
+        template:
+          spec:
+            containers:
+              - name: backend
+                image: tevfikkoyun/fullstack-backend:latest
+                resources:
+                  requests:
+                    memory: "128Mi"
+                    cpu: "200m"
+                  limits:
+                    memory: "256Mi"
+                    cpu: "500m"
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: backend-config
+      data:
+        NODE_ENV: production
+        LOG_LEVEL: info
+        APP_PORT: "3000"
